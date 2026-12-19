@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tesserae Trails</title>
+<meta name="description" content="Tesserae Trails is a calm, tactile color puzzle: jump, absorb, and blend luminous glass tiles down to a single piece. Now on iPhone and Android with Gods &amp; Monsters: four campaigns, saved attempts, badges and recent Daily practice. No ads, no cross-app tracking, plays offline.">
+<script src="./support.js"></script>
+<link rel="canonical" href="https://tesseraetrails.com/">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  html,body{margin:0;padding:0;background:#0d0a16;}
+  ::selection{background:#8a5cff;color:#fff;}
+  @keyframes floaty{0%,100%{transform:translateY(0) rotate(var(--rot,0deg));}50%{transform:translateY(-16px) rotate(var(--rot,0deg));}}
+  @keyframes twinkle{0%,100%{opacity:.15;transform:scale(.7);}50%{opacity:.85;transform:scale(1.15);}}
+  @keyframes mover{
+    0%,6%{transform:translate(0,0) scale(1);opacity:1;}
+    11%{transform:translate(0,-9px) scale(1.05);opacity:1;}
+    42%{transform:translate(calc(var(--dx,0)*1px), calc(var(--dy,0)*1px - 46px)) scale(1.07);opacity:1;}
+    53%{transform:translate(calc(var(--dx,0)*1px), calc(var(--dy,0)*1px)) scale(1.03);opacity:1;}
+    57%{transform:translate(calc(var(--dx,0)*1px), calc(var(--dy,0)*1px + 3px)) scale(.95);opacity:1;}
+    61%{transform:translate(calc(var(--dx,0)*1px), calc(var(--dy,0)*1px)) scale(1);opacity:1;}
+    64%,100%{transform:translate(calc(var(--dx,0)*1px), calc(var(--dy,0)*1px)) scale(1);opacity:0;}
+  }
+  @keyframes tjump{0%,33%{opacity:1;}45%{opacity:0;}92%{opacity:0;}100%{opacity:1;}}
+  @keyframes tland{0%,55%{opacity:0;transform:scale(.82);}62%{opacity:1;transform:scale(1.1);}67%{transform:scale(1);}90%{opacity:1;}96%,100%{opacity:0;}}
+  @keyframes tdest{0%,50%{opacity:1;}60%{opacity:0;}92%{opacity:0;}100%{opacity:1;}}
+  @keyframes pulseGlow{0%,100%{box-shadow:inset 0 2px 6px rgba(255,255,255,.18),inset 0 -6px 14px rgba(0,0,0,.3),0 0 0 0 rgba(255,200,58,0);}50%{box-shadow:inset 0 2px 6px rgba(255,255,255,.18),inset 0 -6px 14px rgba(0,0,0,.3),0 0 0 6px rgba(255,200,58,.18);}}
+  @keyframes scrollHint{0%,100%{transform:translateY(0);opacity:.5;}50%{transform:translateY(7px);opacity:1;}}
+  /* two-step sequences (chain + peel): first mover hops +2 cells, second hops -2 cells */
+  @keyframes moverC1{
+    0%,4%{transform:translate(0,0) scale(1);opacity:1;}
+    8%{transform:translate(0,-8px) scale(1.05);}
+    24%{transform:translate(74px,-46px) scale(1.06);}
+    42%{transform:translate(148px,3px) scale(.95);}
+    45%{transform:translate(148px,0) scale(1);opacity:1;}
+    49%,100%{transform:translate(148px,0) scale(1);opacity:0;}
+  }
+  @keyframes moverC2{
+    0%,50%{transform:translate(0,0) scale(1);opacity:1;}
+    56%{transform:translate(0,-8px) scale(1.05);}
+    72%{transform:translate(-74px,-46px) scale(1.06);}
+    90%{transform:translate(-148px,3px) scale(.95);}
+    93%{transform:translate(-148px,0) scale(1);opacity:1;}
+    96%,100%{transform:translate(-148px,0) scale(1);opacity:0;}
+  }
+  @keyframes fadeC1{0%,26%{opacity:1;}38%{opacity:0;}97%{opacity:0;}100%{opacity:1;}}
+  @keyframes fadeC2{0%,72%{opacity:1;}82%{opacity:0;}97%{opacity:0;}100%{opacity:1;}}
+  @keyframes peelGrayA{0%,34%{opacity:1;}42%,100%{opacity:0;}}
+  @keyframes peelGreen{0%,38%{opacity:0;}45%,82%{opacity:1;}88%,100%{opacity:0;}}
+  @keyframes peelGrayB{0%,86%{opacity:0;}92%,100%{opacity:1;}}
+  @keyframes peelRed2{0%,44%{opacity:0;}49%,76%{opacity:1;}82%,100%{opacity:0;}}
+  @keyframes starPop{0%,100%{transform:scale(1);}50%{transform:scale(1.12);}}
+</style>
+</helmet>
+
+<template id="__bundler_thumbnail"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="bg" cx="50%" cy="0%" r="100%"><stop offset="0%" stop-color="#3a2a78"/><stop offset="100%" stop-color="#0d0a16"/></radialGradient></defs><rect width="100" height="100" rx="18" fill="url(#bg)"/><rect x="30" y="30" width="18" height="18" rx="4" fill="#e23b3b"/><rect x="52" y="30" width="18" height="18" rx="4" fill="#f5c200"/><rect x="30" y="52" width="18" height="18" rx="4" fill="#3a7afe"/><rect x="52" y="52" width="18" height="18" rx="4" fill="#8a5cff"/></svg></template>
+<div ref="{{ setRoot }}" style="font-family:'Nunito',-apple-system,BlinkMacSystemFont,sans-serif;color:#e9e3ff;background:radial-gradient(125% 75% at 50% -8%, #3a2a78 0%, #1d1638 46%, #0d0a16 100%);min-height:100vh;overflow-x:hidden;">
+
+  <div style="background:#4bb7f0;text-align:center;padding:9px 16px;font:700 15px/1.4 Nunito,system-ui,sans-serif"><a href="../" style="color:#1d1b2a">More from Captain Smart Games</a></div>
+<!-- NAV -->
+  <header style="position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(14,11,24,.55);border-bottom:1px solid rgba(255,255,255,.07);">
+    <nav style="max-width:1120px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;">
+      <div style="display:flex;align-items:center;gap:11px;">
+        <img src="assets/tiles/purple.webp" alt="" style="width:30px;height:30px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.5));">
+        <span style="font-family:'Baloo 2';font-weight:800;font-size:1.22rem;color:#fff;letter-spacing:-.01em;">Tesserae Trails</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:clamp(14px,2.2vw,26px);font-weight:700;font-size:.95rem;white-space:nowrap;">
+        <a href="#how-to-play" style="color:#c8bff0;text-decoration:none;">How to Play</a>
+        <a href="#features" style="color:#c8bff0;text-decoration:none;">Features</a>
+        <a href="#screens" style="color:#c8bff0;text-decoration:none;">Screens</a>
+        <a href="support.html" style="color:#c8bff0;text-decoration:none;">Support</a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- HERO -->
+  <section style="position:relative;max-width:1120px;margin:0 auto;padding:64px 24px 36px;">
+    <span style="position:absolute;left:8%;top:18%;width:7px;height:7px;border-radius:50%;background:#ffd23f;animation:twinkle 3.4s ease-in-out infinite;"></span>
+    <span style="position:absolute;left:44%;top:7%;width:5px;height:5px;border-radius:50%;background:#8a5cff;animation:twinkle 4.1s ease-in-out .6s infinite;"></span>
+    <span style="position:absolute;right:30%;top:30%;width:6px;height:6px;border-radius:50%;background:#7aa8ff;animation:twinkle 3.8s ease-in-out 1.1s infinite;"></span>
+    <span style="position:absolute;right:6%;top:60%;width:7px;height:7px;border-radius:50%;background:#7ee59a;animation:twinkle 4.4s ease-in-out .3s infinite;"></span>
+
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:48px;justify-content:center;">
+      <div style="flex:1 1 420px;max-width:560px;">
+        <div style="display:inline-flex;align-items:center;gap:8px;padding:7px 15px;border-radius:999px;background:rgba(138,92,255,.16);border:1px solid rgba(138,92,255,.35);font-weight:800;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:#c9b8ff;">A calm color puzzle for iPhone &amp; Android</div>
+        <h1 style="font-family:'Baloo 2';font-weight:800;font-size:clamp(2.8rem,6.2vw,4.6rem);line-height:1.02;margin:20px 0 0;letter-spacing:-.02em;background:linear-gradient(100deg,#ff7a7a 0%,#ffd23f 28%,#7ee59a 52%,#7aa8ff 74%,#c79cff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 18px rgba(138,92,255,.35));">Tesserae<br>Trails</h1>
+        <p style="font-size:1.18rem;line-height:1.6;color:#cabfee;margin:22px 0 0;max-width:480px;">Each tile is a pane of luminous glass. Jump one over a neighbor and onto a third — the middle melts away and your color blends into where it lands. Mix the primaries down to a single glowing piece.</p>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:34px;">
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <span style="font-weight:800;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:#7ee59a;">Now available</span>
+            <div style="display:flex;flex-wrap:wrap;gap:12px;">
+            <a href="https://apps.apple.com/app/id6782651617" style="text-decoration:none;display:inline-flex;align-items:center;gap:12px;padding:13px 22px;border-radius:16px;background:#000;border:1px solid rgba(255,255,255,.18);box-shadow:0 10px 26px rgba(0,0,0,.4);">
+              <svg width="26" height="26" viewBox="0 0 384 512" fill="#fff" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>
+              <div style="display:flex;flex-direction:column;line-height:1.05;text-align:left;">
+                <span style="font-size:.62rem;color:#cfcfcf;letter-spacing:.04em;">Download on the</span>
+                <span style="font-family:'Baloo 2';font-weight:700;font-size:1.22rem;color:#fff;">App Store</span>
+              </div>
+            </a>
+            <a href="https://play.google.com/store/apps/details?id=com.moellering.tesserae" style="text-decoration:none;display:inline-flex;align-items:center;gap:12px;padding:13px 22px;border-radius:16px;background:#000;border:1px solid rgba(255,255,255,.18);box-shadow:0 10px 26px rgba(0,0,0,.4);">
+              <svg width="24" height="26" viewBox="0 0 512 512" aria-hidden="true"><path fill="#00d7fe" d="M48 32c-7 6-11 16-11 29v390c0 13 4 23 11 29l2 2 218-218v-6L50 30z"/><path fill="#ffce00" d="M341 337l-73-73v-6l73-73 2 1 86 49c25 14 25 37 0 51l-86 49z"/><path fill="#ff3a44" d="M343 336l-75-75L48 480c8 9 22 10 37 1l258-145"/><path fill="#00f076" d="M343 186L85 41c-15-9-29-8-37 1l220 219z"/></svg>
+              <div style="display:flex;flex-direction:column;line-height:1.05;text-align:left;">
+                <span style="font-size:.62rem;color:#cfcfcf;letter-spacing:.04em;">GET IT ON</span>
+                <span style="font-family:'Baloo 2';font-weight:700;font-size:1.22rem;color:#fff;">Google Play</span>
+              </div>
+            </a>
+            </div>
+          </div>
+          <a href="#how-to-play" style="text-decoration:none;align-self:flex-end;display:inline-flex;align-items:center;gap:9px;padding:15px 26px;border-radius:999px;font-family:'Baloo 2';font-weight:700;font-size:1.05rem;color:#fff;background:var(--cta,#2fb84d);box-shadow:0 6px 0 #1d7e34,0 14px 26px rgba(0,0,0,.35);">See how to play →</a>
+        </div>
+        <div style="display:flex;gap:20px;margin-top:30px;flex-wrap:wrap;color:#9f95c8;font-weight:700;font-size:.9rem;">
+          <span>◆ No ads, no cross-app tracking</span>
+          <span>◆ Plays offline</span>
+          <span>◆ Free to play</span>
+        </div>
+      </div>
+
+      <!-- floating tile cluster -->
+      <div style="flex:0 0 auto;position:relative;width:340px;height:360px;">
+        <img src="assets/tiles/red.webp" alt="" style="position:absolute;left:36px;top:18px;width:128px;height:128px;--rot:-8deg;filter:drop-shadow(0 16px 24px rgba(0,0,0,.45));animation:floaty 5.2s ease-in-out infinite;">
+        <img src="assets/tiles/yellow.webp" alt="" style="position:absolute;left:178px;top:0;width:104px;height:104px;--rot:7deg;filter:drop-shadow(0 16px 24px rgba(0,0,0,.45));animation:floaty 6s ease-in-out .5s infinite;">
+        <img src="assets/tiles/blue.webp" alt="" style="position:absolute;left:8px;top:160px;width:112px;height:112px;--rot:5deg;filter:drop-shadow(0 16px 24px rgba(0,0,0,.45));animation:floaty 5.6s ease-in-out 1.1s infinite;">
+        <img src="assets/tiles/purple.webp" alt="" style="position:absolute;left:150px;top:128px;width:144px;height:144px;--rot:-5deg;filter:drop-shadow(0 18px 28px rgba(0,0,0,.5));animation:floaty 6.6s ease-in-out .3s infinite;z-index:2;">
+        <img src="assets/tiles/green.webp" alt="" style="position:absolute;left:228px;top:236px;width:100px;height:100px;--rot:10deg;filter:drop-shadow(0 16px 24px rgba(0,0,0,.45));animation:floaty 5.4s ease-in-out .9s infinite;">
+      </div>
+    </div>
+  </section>
+
+  <!-- OUT NOW: UPDATE 2.0 -->
+  <section style="max-width:1120px;margin:0 auto;padding:10px 24px 6px;">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;justify-content:center;background:linear-gradient(100deg,rgba(138,92,255,.20) 0%,rgba(47,184,77,.14) 100%);border:1px solid rgba(138,92,255,.45);border-radius:24px;padding:22px 28px;box-shadow:0 10px 26px rgba(0,0,0,.28);">
+      <span style="display:inline-flex;align-items:center;gap:8px;padding:7px 15px;border-radius:999px;background:rgba(255,210,63,.16);border:1px solid rgba(255,210,63,.45);font-weight:800;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:#ffd23f;white-space:nowrap;">Out now · Update 2.0</span>
+      <p style="margin:0;font-size:1.02rem;line-height:1.6;color:#d7cdf4;max-width:640px;">Tesserae Trails is now on Android, and version 2.0 brings <strong style="color:#fff;">Gods &amp; Monsters</strong>: 56 free puzzles across seven traditions, ending in seven larger God mode challenges. Enjoy refreshed Solar System play screens, resume unfinished puzzles, revisit recent Daily puzzles with free practice hints, and collect local badges. Infinity's first seven puzzles remain free; its one-time unlock is available in the app at your local store price.</p>
+    </div>
+  </section>
+
+  <!-- TUTORIAL -->
+  <section id="how-to-play" style="max-width:1120px;margin:0 auto;padding:70px 24px 40px;">
+    <div style="max-width:680px;margin:0 auto;text-align:center;">
+      <div style="display:inline-flex;align-items:center;gap:8px;padding:7px 15px;border-radius:999px;background:rgba(255,200,58,.14);border:1px solid rgba(255,200,58,.35);font-weight:800;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:#ffd877;">The full in-app tutorial</div>
+      <h2 style="font-family:'Baloo 2';font-weight:800;font-size:clamp(2rem,4.4vw,3.1rem);margin:18px 0 0;color:#f4f0ff;letter-spacing:-.01em;">How to play, step by step</h2>
+      <p style="font-size:1.08rem;line-height:1.6;color:#bcb2e2;margin:16px 0 0;">Skipped the tutorial on first launch? It's always available as the first card on the campaign carousel — and here it is too, every lesson preserved. Watch each glass tile leap, absorb, and blend.</p>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:24px;justify-content:center;margin-top:48px;">
+
+      <!-- 1 First Jump -->
+      <div style="flex:1 1 300px;max-width:340px;background:rgba(43,33,84,.5);border:1px solid rgba(255,255,255,.08);border-radius:26px;padding:26px 24px 28px;box-shadow:0 20px 40px rgba(0,0,0,.25);">
+        <div style="height:236px;display:flex;align-items:center;justify-content:center;">
+          <div style="position:relative;width:236px;height:88px;border-radius:24px;background:linear-gradient(180deg,#6b50b4,#48348c);box-shadow:inset 0 2px 6px rgba(255,255,255,.18),inset 0 -6px 14px rgba(0,0,0,.3),0 16px 34px rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.12);">
+            <div style="position:absolute;left:12px;top:12px;width:64px;height:64px;border-radius:14px;background:rgba(18,8,40,.45);box-shadow:inset 0 3px 8px rgba(0,0,0,.55);"></div>
+            <div style="position:absolute;left:86px;top:12px;width:64px;height:64px;border-radius:14px;background:rgba(18,8,40,.45);box-shadow:inset 0 3px 8px rgba(0,0,0,.55);"></div>
+            <div style="position:absolute;left:160px;top:12px;width:64px;height:64px;border-radius:14px;background:rgba(18,8,40,.45);box-shadow:inset 0 3px 8px rgba(0,0,0,.55);"></div>
+            <img src="assets/tiles/red.webp" alt="" style="position:absolute;left:86px;top:12px;width:64px;height:64px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4));animation:tjump var(--board-dur,3.6s) linear infinite;animation-play-state:var(--board-play,running);">
+            <img src="assets/tiles/red.webp" alt="" style="position:absolute;left:160px;top:12px;width:64px;height:64px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4));animation:tland var(--board-dur,3.6s) ease infinite;animation-play-state:var(--board-play,running);">
+            <img src="assets/tiles/red.webp" alt="" style="position:absolute;left:12px;top:12px;width:64px;height:64px;--dx:148;--dy:0;z-index:3;filter:drop-shadow(0 7px 9px rgba(0,0,0,.5));animation:mover var(--board-dur,3.6s) cubic-bezier(.45,0,.4,1) infinite;animation-play-state:var(--board-play,running);">
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:11px;margin-top:18px;">
+          <span style="flex:0 0 auto;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-family:'Baloo 2';font-weight:800;color:#3a2a10;background:linear-gradient(180deg,#ffd866,#f5a623);box-shadow:0 3px 0 #c97f12;">1</span>
+          <h3 style="margin:0;font-family:'Baloo 2';font-weight:700;font-size:1.28rem;color:#fff;">First Jump</h3>
+        </div>
+        <p style="margin:12px 0 0;font-size:.98rem;line-height:1.55;color:#c3b9e6;">Tap a tile to pick it up, then tap the square two spaces away. It hops over its neighbor and absorbs it!</p>
+      </div>
+
+      <!-- 2 Every Direction -->
+      <div style="flex:1 1 300px;max-width:340px;background:rgba(43,33,84,.5);border:1px solid rgba(255,255,255,.08);border-radius:26px;padding:26px 24px 28px;box-shadow:0 20px 40px rgba(0,0,0,.25);">
+        <div style="height:236px;display:flex;align-items:center;justify-content:center;gap:18px;">
+          <div style="position:relative;width:88px;height:236px;border-radius:24px;background:linear-gradient(180deg,#6b50b4,#48348c);box-shadow:inset 0 2px 6px rgba(255,255,255,.18),inset 0 -6px 14px rgba(0,0,0,.3),0 16px 34px rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.12);">
+            <div style="position:absolute;left:12px;top:12px;width:64px;height:64px;border-radius:14px;background:rgba(18,8,40,.45);box-shadow:inset 0 3px 8px rgba(0,0,0,.55);"></div>
+            <div style="position:absolute;left:12px;top:86px;width:64px;height:64px;border-radius:14px;background:rgba(18,8,40,.45);box-shadow:inset 0 3px 8px rgba(0,0,0,.55);"></div>
+            <div style="position:absolute;left:12px;top:160px;width:64px;height:64px;border-radius:14px;background:rgba(18,8,40,.45);box-shadow:inset 0 3px 8px rgba(0,0,0,.55);"></div>
+            <img src="assets/tiles/red.webp" alt="" style="position:absolute;left:12px;top:86px;width:64px;height:64px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4));animation:tjump var(--board-dur,3.6s) linear -0.7s infinite;animation-play-state:var(--board-play,running);">
+            <img src="assets/tiles/red.webp" alt="" style="position:absolute;left:12px;top:160px;width:64px;height:64px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4));animation:tland var(--board-dur,3.6s) ease -0.7s infinite;animation-play-state:var(--board-play,running);">
+            <img src="assets/tiles/red.webp" alt="" style="position:absolute;left:12px;top:12px;width:64px;height:64px;--dx:0;--dy:148;z-index:3;filter:drop-shadow(0 7px 9px rgba(0,0,0,.5));animation:mover var(--board-dur,3.6s) cubic-bezier(.45,0,.4,1) -0.7s infinite;animation-play-state:var(--board-play,running);">
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;font-size:1.05rem;color:#9a8fc4;">
+            <span>↖</span><span>↑</span><span>↗</span><span>←</span><span style="opacity:.4;">◆</span><span>→</span><span>↙</span><span>↓</span><span>↘</span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:11px;margin-top:18px;">
+          <span style="flex:0 0 auto;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-family:'Baloo 2';font-weight:800;color:#3a2a10;background:linear-gradient(180deg,#ffd866,#f5a623);box-shadow:0 3px 0 #c97f12;">2</span>
+          <h3 style="margin:0;font-family:'Baloo 2';font-weight:700;font-size:1.28rem;color:#fff;">Every Direction</h3>
+        </div>
+        <p style="margin:12px 0 0;font-size:.98rem;line-height:1.55;color:#c3b9e6;">Jumps go up, down, sideways, and diagonally — always two squares in a straight line.</p>
+      </div>
+
+      <!-- 3 Mix It -->
+      <div style="flex:1 1 300px;max-width:340px;background:rgba(43,33,84,.5);border:1px solid rgba(255,255,255,.08);border-radius:26px;padding:26px 24px 28px;box-shadow:0 20px 40px rgba(0,0,0,.25);">
+        <div style="height:236px;display:flex;align-items:center;justify-content:center;">
+          <div style="position:relative;width:236px;height:88px;border-radius:24px;background:linear-gradient(180deg,#6b50b4,#48348c);box-shadow:inset 0 2px 6px rgba(255,255,255,.18),inset 0 -6px 14px rgba(0,0,0,.3),0 16px 34px rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.12);">
+            <div style="position:absolute;left:12px;top:12px;width:64px;height:64px;border-radius:14px;background:rgba(18,8,40,.45);box-shadow:inset 0 3px 8px rgba(0,0,0,.55);"></div>
+            <div style="position:absolute;left:86px;top:12px;width:64px;height:64px;border-radius:14px;background:rgba(18,8,40,.45);box-shadow:inset 0 3px 8px rgba(0,0,0,.55);"></div>
+            <div style="position:absolute;left:160px;top:12px;width:64px;height:64px;border-radius:14px;background:rgba(18,8,40,.45);box-shadow:inset 0 3px 8px rgba(0,0,0,.55);"></div>
+            <img src="assets/tiles/red.webp" alt="" style="position:absolute;left:86px;top:12px;width:64px;height:64px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4));animation:tjump var(--board-dur,3.6s) linear -1.3s infinite;animation-play-state:var(--board-play,running);">
+            <img src="assets/tiles/blue.webp" alt="" style="position:absolute;left:160px;top:12px;width:64px;height:64px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4));animation:tdest var(--board-dur,3.6s) linear -1.3s infinite;animation-play-state:var(--board-play,running);">
+            <img src="assets/tiles/purple.webp" alt="" style="position:absolute;left:160px;top:12px;width:64px;height:64px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4));animation:tland var(--board-dur,3.6s) ease -1.3s infinite;animation-play-state:var(--board-play,running);">
+            <img src="assets/tiles/red.webp" alt="" style="position:absolute;left:12px;top:12px;width:64px;height:64px;--dx:148;--dy:0;z-index:3;filter:drop-shadow(0 7px 9px rgba(0,0,0,.5));animation:mover var(--board-dur,3.6s) cubic-bezier(.45,0,.4,1) -1.3s infinite;animation-play-state:var(--board-play,running);">
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:11px;margin-top:18px;">
+          <span style="flex:0 0 auto;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-family:'Baloo 2';font-weight:800;color:#3a2a10;background:linear-gradient(180deg,#ffd866,#f5a623);box-shadow:0 3px 0 #c97f12;">3</span>
+          <h3 style="margin:0;font-family:'Baloo 2';font-weight:700;font-size:1.28rem;color:#fff;">Mix It</h3>
+        </div>
+        <p style="margin:12px 0 0;font-size:.98rem;line-height:1.55;color:#c3b9e6;">Land on a different color to mix into it. Red landing on Blue makes Purple!</p>
+      </div>
+
+      <!-- 4 Primary School -->
+      <div style="flex:1 1 300px;max-width:340px;background:rgba(43,33,84,.5);border:1px solid rgba(255,255,255,.08);border-radius:26px;padding:26px 24px 28px;box-shadow:0 20px 40px rgba(0,0,0,.25);">
+        <div style="height:236px;display:flex;align-items:center;justify-content:center;">
+          <div style="position:relative;width:236px;height:88px;border-radius:24px;background:linear-gradient(180deg,#6b50b4,#48348c);box-shadow:inset 0 2px 6px rgba(255,255,255,.18),inset 0 -6px 14px rgba(0,0,0,.3),0 16px 34px rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.12);">
+            <div style="position:absolute;left:12px;top:12px;width:64px;height:64px;border-radius:14px;background:rgba(18,8,40,.45);box-shadow:inset 0 3px 8px rgba(0,0,0,.55);"></div>
+            <div style="position:absolute;left:86px;top:12px;width:64px;height:64px;border-radius:14px;background:rgba(18,8,40,.45);box-shadow:inset 0 3px 8px rgba(0,0,0,.55);"></div>
+            <div style="position:absolute;left:160px;top:12px;width:64px;height:64px;border-radius:14px;background:rgba(18,8,40,.45);box-shadow:inset 0 3px 8px rgba(0,0,0,.55);"></div>
+            <img src="assets/tiles/yellow.webp" alt="" style="position:absolute;left:86px;top:12px;width:64px;height:64px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4));animation:tjump var(--board-dur,3.6s) linear -0.4s infinite;animation-play-state:var(--board-play,running);">
+            <img src="assets/tiles/blue.webp" alt="" style="position:absolute;left:160px;top:12px;width:64px;height:64px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4));animation:tdest var(--board-dur,3.6s) linear -0.4s infinite;animation-play-state:var(--board-play,running);">
+            <img src="assets/tiles/purple.webp" alt="" style="position:absolute;left:160px;top:12px;width:64px;height:64px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4));animation:tland var(--board-dur,3.6s) ease -0.4s infinite;animation-play-state:var(--board-play,running);">
+            <img src="assets/tiles/red.webp" alt="" style="position:absolute;left:12px;top:12px;width:64px;height:64px;--dx:148;--dy:0;z-index:3;filter:drop-shadow(0 7px 9px rgba(0,0,0,.5));animation:mover var(--board-dur,3.6s) cubic-bezier(.45,0,.4,1) -0.4s infinite;animation-play-state:var(--board-play,running);">
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:11px;margin-top:18px;">
+          <span style="flex:0 0 auto;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-family:'Baloo 2';font-weight:800;color:#3a2a10;background:linear-gradient(180deg,#ffd866,#f5a623);box-shadow:0 3px 0 #c97f12;">4</span>
+          <h3 style="margin:0;font-family:'Baloo 2';font-weight:700;font-size:1.28rem;color:#fff;">Primary School</h3>
+        </div>
+        <p style="margin:12px 0 0;font-size:.98rem;line-height:1.55;color:#c3b9e6;">Red, Yellow, and Blue are primaries — any primary can hop over any other and swallow it whole.</p>
+      </div>
+
+      <!-- 5 Chain Reaction (challenge) -->
+      <div style="flex:1 1 300px;max-width:340px;background:rgba(43,33,84,.5);border:1px solid rgba(255,255,255,.08);border-radius:26px;padding:26px 24px 28px;box-shadow:0 20px 40px rgba(0,0,0,.25);">
+        <div style="height:236px;display:flex;align-items:center;justify-content:center;">
+          <div style="position:relative;width:384px;height:88px;flex-shrink:0;transform:scale(.72);border-radius:24px;background:linear-gradient(180deg,#6b50b4,#48348c);box-shadow:inset 0 2px 6px rgba(255,255,255,.18),inset 0 -6px 14px rgba(0,0,0,.3),0 16px 34px rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.12);">
+            <div style="position:absolute;left:12px;top:12px;width:64px;height:64px;border-radius:14px;background:rgba(18,8,40,.45);box-shadow:inset 0 3px 8px rgba(0,0,0,.55);"></div>
+            <div style="position:absolute;left:86px;top:12px;width:64px;height:64px;border-radius:14px;background:rgba(18,8,40,.45);box-shadow:inset 0 3px 8px rgba(0,0,0,.55);"></div>
+            <div style="position:absolute;left:160px;top:12px;width:64px;height:64px;border-radius:14px;background:rgba(18,8,40,.45);box-shadow:inset 0 3px 8px rgba(0,0,0,.55);"></div>
+            <div style="position:absolute;left:234px;top:12px;width:64px;height:64px;border-radius:14px;background:rgba(18,8,40,.45);box-shadow:inset 0 3px 8px rgba(0,0,0,.55);"></div>
+            <div style="position:absolute;left:308px;top:12px;width:64px;height:64px;border-radius:14px;background:rgba(18,8,40,.45);box-shadow:inset 0 3px 8px rgba(0,0,0,.55);"></div>
+            <!-- survivor (center) -->
+            <img src="assets/tiles/red.webp" alt="" style="position:absolute;left:160px;top:12px;width:64px;height:64px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4));">
+            <!-- neighbor absorbed by the first hop -->
+            <img src="assets/tiles/red.webp" alt="" style="position:absolute;left:86px;top:12px;width:64px;height:64px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4));animation:fadeC1 var(--board-dur,3.6s) linear infinite;animation-play-state:var(--board-play,running);">
+            <!-- neighbor absorbed by the second hop -->
+            <img src="assets/tiles/red.webp" alt="" style="position:absolute;left:234px;top:12px;width:64px;height:64px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4));animation:fadeC2 var(--board-dur,3.6s) linear infinite;animation-play-state:var(--board-play,running);">
+            <!-- mover 1: left edge hops onto the centre -->
+            <img src="assets/tiles/red.webp" alt="" style="position:absolute;left:12px;top:12px;width:64px;height:64px;z-index:3;filter:drop-shadow(0 7px 9px rgba(0,0,0,.5));animation:moverC1 var(--board-dur,3.6s) cubic-bezier(.45,0,.4,1) infinite;animation-play-state:var(--board-play,running);">
+            <!-- mover 2: right edge hops onto the centre -->
+            <img src="assets/tiles/red.webp" alt="" style="position:absolute;left:308px;top:12px;width:64px;height:64px;z-index:3;filter:drop-shadow(0 7px 9px rgba(0,0,0,.5));animation:moverC2 var(--board-dur,3.6s) cubic-bezier(.45,0,.4,1) infinite;animation-play-state:var(--board-play,running);">
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:11px;margin-top:18px;">
+          <span style="flex:0 0 auto;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-family:'Baloo 2';font-weight:800;color:#3a2a10;background:linear-gradient(180deg,#ffd866,#f5a623);box-shadow:0 3px 0 #c97f12;">5</span>
+          <h3 style="margin:0;font-family:'Baloo 2';font-weight:700;font-size:1.28rem;color:#fff;">Chain Reaction</h3>
+        </div>
+        <p style="margin:12px 0 0;font-size:.98rem;line-height:1.55;color:#c3b9e6;">Exactly one tile must remain. Chain your jumps so no tile gets stranded — Undo and Restart are always there for you.</p>
+      </div>
+
+      <!-- 6 Mixed Manners -->
+      <div style="flex:1 1 300px;max-width:340px;background:rgba(43,33,84,.5);border:1px solid rgba(255,255,255,.08);border-radius:26px;padding:26px 24px 28px;box-shadow:0 20px 40px rgba(0,0,0,.25);">
+        <div style="height:236px;display:flex;align-items:center;justify-content:center;">
+          <div style="position:relative;width:236px;height:88px;border-radius:24px;background:linear-gradient(180deg,#6b50b4,#48348c);box-shadow:inset 0 2px 6px rgba(255,255,255,.18),inset 0 -6px 14px rgba(0,0,0,.3),0 16px 34px rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.12);">
+            <div style="position:absolute;left:12px;top:12px;width:64px;height:64px;border-radius:14px;background:rgba(18,8,40,.45);box-shadow:inset 0 3px 8px rgba(0,0,0,.55);"></div>
+            <div style="position:absolute;left:86px;top:12px;width:64px;height:64px;border-radius:14px;background:rgba(18,8,40,.45);box-shadow:inset 0 3px 8px rgba(0,0,0,.55);"></div>
+            <div style="position:absolute;left:160px;top:12px;width:64px;height:64px;border-radius:14px;background:rgba(18,8,40,.45);box-shadow:inset 0 3px 8px rgba(0,0,0,.55);"></div>
+            <img src="assets/tiles/orange.webp" alt="" style="position:absolute;left:86px;top:12px;width:64px;height:64px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4));animation:tjump var(--board-dur,3.6s) linear -1s infinite;animation-play-state:var(--board-play,running);">
+            <img src="assets/tiles/orange.webp" alt="" style="position:absolute;left:160px;top:12px;width:64px;height:64px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4));animation:tland var(--board-dur,3.6s) ease -1s infinite;animation-play-state:var(--board-play,running);">
+            <img src="assets/tiles/orange.webp" alt="" style="position:absolute;left:12px;top:12px;width:64px;height:64px;--dx:148;--dy:0;z-index:3;filter:drop-shadow(0 7px 9px rgba(0,0,0,.5));animation:mover var(--board-dur,3.6s) cubic-bezier(.45,0,.4,1) -1s infinite;animation-play-state:var(--board-play,running);">
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:11px;margin-top:18px;">
+          <span style="flex:0 0 auto;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-family:'Baloo 2';font-weight:800;color:#3a2a10;background:linear-gradient(180deg,#ffd866,#f5a623);box-shadow:0 3px 0 #c97f12;">6</span>
+          <h3 style="margin:0;font-family:'Baloo 2';font-weight:700;font-size:1.28rem;color:#fff;">Mixed Manners</h3>
+        </div>
+        <p style="margin:12px 0 0;font-size:.98rem;line-height:1.55;color:#c3b9e6;">Mixed tiles are picky: they only hop over tiles that contain every one of their colors.</p>
+      </div>
+
+      <!-- 7 Peel the Gray (challenge) -->
+      <div style="flex:1 1 300px;max-width:340px;background:rgba(43,33,84,.5);border:1px solid rgba(255,255,255,.08);border-radius:26px;padding:26px 24px 28px;box-shadow:0 20px 40px rgba(0,0,0,.25);">
+        <div style="height:236px;display:flex;align-items:center;justify-content:center;">
+          <div style="position:relative;width:384px;height:88px;flex-shrink:0;transform:scale(.72);border-radius:24px;background:linear-gradient(180deg,#6b50b4,#48348c);box-shadow:inset 0 2px 6px rgba(255,255,255,.18),inset 0 -6px 14px rgba(0,0,0,.3),0 16px 34px rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.12);">
+            <div style="position:absolute;left:12px;top:12px;width:64px;height:64px;border-radius:14px;background:rgba(18,8,40,.45);box-shadow:inset 0 3px 8px rgba(0,0,0,.55);"></div>
+            <div style="position:absolute;left:86px;top:12px;width:64px;height:64px;border-radius:14px;background:rgba(18,8,40,.45);box-shadow:inset 0 3px 8px rgba(0,0,0,.55);"></div>
+            <div style="position:absolute;left:160px;top:12px;width:64px;height:64px;border-radius:14px;background:rgba(18,8,40,.45);box-shadow:inset 0 3px 8px rgba(0,0,0,.55);"></div>
+            <div style="position:absolute;left:234px;top:12px;width:64px;height:64px;border-radius:14px;background:rgba(18,8,40,.45);box-shadow:inset 0 3px 8px rgba(0,0,0,.55);"></div>
+            <div style="position:absolute;left:308px;top:12px;width:64px;height:64px;border-radius:14px;background:rgba(18,8,40,.45);box-shadow:inset 0 3px 8px rgba(0,0,0,.55);"></div>
+            <!-- centre-left cell: gray, peeled to green by the first hop, rebuilt to gray by the second -->
+            <img src="assets/tiles/gray.webp" alt="" style="position:absolute;left:86px;top:12px;width:64px;height:64px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4));animation:peelGrayA var(--board-dur,3.6s) linear infinite;animation-play-state:var(--board-play,running);">
+            <img src="assets/tiles/green.webp" alt="" style="position:absolute;left:86px;top:12px;width:64px;height:64px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4));animation:peelGreen var(--board-dur,3.6s) linear infinite;animation-play-state:var(--board-play,running);">
+            <img src="assets/tiles/gray.webp" alt="" style="position:absolute;left:86px;top:12px;width:64px;height:64px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4));animation:peelGrayB var(--board-dur,3.6s) linear infinite;animation-play-state:var(--board-play,running);">
+            <!-- where mover 1 lands (red), later absorbed by mover 2 -->
+            <img src="assets/tiles/red.webp" alt="" style="position:absolute;left:160px;top:12px;width:64px;height:64px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4));animation:peelRed2 var(--board-dur,3.6s) linear infinite;animation-play-state:var(--board-play,running);">
+            <!-- mover 1: red hops over the gray -->
+            <img src="assets/tiles/red.webp" alt="" style="position:absolute;left:12px;top:12px;width:64px;height:64px;z-index:3;filter:drop-shadow(0 7px 9px rgba(0,0,0,.5));animation:moverC1 var(--board-dur,3.6s) cubic-bezier(.45,0,.4,1) infinite;animation-play-state:var(--board-play,running);">
+            <!-- mover 2: right red hops back over to rebuild gray -->
+            <img src="assets/tiles/red.webp" alt="" style="position:absolute;left:234px;top:12px;width:64px;height:64px;z-index:3;filter:drop-shadow(0 7px 9px rgba(0,0,0,.5));animation:moverC2 var(--board-dur,3.6s) cubic-bezier(.45,0,.4,1) infinite;animation-play-state:var(--board-play,running);">
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:11px;margin-top:18px;">
+          <span style="flex:0 0 auto;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-family:'Baloo 2';font-weight:800;color:#3a2a10;background:linear-gradient(180deg,#ffd866,#f5a623);box-shadow:0 3px 0 #c97f12;">7</span>
+          <h3 style="margin:0;font-family:'Baloo 2';font-weight:700;font-size:1.28rem;color:#fff;">Peel the Gray</h3>
+        </div>
+        <p style="margin:12px 0 0;font-size:.98rem;line-height:1.55;color:#c3b9e6;">Gray holds all three colors. Jumping over it peels your color out — peel it apart, then build it back!</p>
+      </div>
+
+      <!-- 8 Reach for the Stars (challenge) -->
+      <div style="flex:1 1 300px;max-width:340px;background:rgba(43,33,84,.5);border:1px solid rgba(255,255,255,.08);border-radius:26px;padding:26px 24px 28px;box-shadow:0 20px 40px rgba(0,0,0,.25);">
+        <div style="height:236px;display:flex;align-items:center;justify-content:center;">
+          <div style="width:262px;padding:30px 26px 26px;border-radius:26px;background:linear-gradient(180deg,#5c46a6,#3d2d7a);box-shadow:inset 0 2px 6px rgba(255,255,255,.16),inset 0 -6px 14px rgba(0,0,0,.3),0 16px 34px rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.12);display:flex;flex-direction:column;align-items:center;gap:18px;">
+            <div style="display:flex;align-items:flex-end;gap:6px;">
+              <span style="font-size:3rem;line-height:1;color:#ffce4d;text-shadow:0 0 16px rgba(255,200,58,.7);animation:starPop 2.4s ease-in-out infinite;animation-play-state:var(--board-play,running);">★</span>
+              <span style="font-size:3.9rem;line-height:1;color:#ffd866;text-shadow:0 0 22px rgba(255,200,58,.85);animation:starPop 2.4s ease-in-out .25s infinite;animation-play-state:var(--board-play,running);">★</span>
+              <span style="font-size:3rem;line-height:1;color:#ffce4d;text-shadow:0 0 16px rgba(255,200,58,.7);animation:starPop 2.4s ease-in-out .5s infinite;animation-play-state:var(--board-play,running);">★</span>
+            </div>
+            <div style="font-family:'Baloo 2';font-weight:800;font-size:1.3rem;color:#fff;">Level Complete!</div>
+            <div style="display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:rgba(18,8,40,.35);font-weight:800;font-size:.9rem;color:#ffd877;">⚡ Solved in 3 — the minimum!</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:11px;margin-top:18px;">
+          <span style="flex:0 0 auto;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-family:'Baloo 2';font-weight:800;color:#3a2a10;background:linear-gradient(180deg,#ffd866,#f5a623);box-shadow:0 3px 0 #c97f12;">8</span>
+          <h3 style="margin:0;font-family:'Baloo 2';font-weight:700;font-size:1.28rem;color:#fff;">Reach for the Stars</h3>
+        </div>
+        <p style="margin:12px 0 0;font-size:.98rem;line-height:1.55;color:#c3b9e6;">Stars reward efficiency! Solve a level at or below its par to earn all three.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- COLOR RULE -->
+  <section style="max-width:1120px;margin:0 auto;padding:60px 24px;">
+    <div style="background:linear-gradient(180deg,rgba(58,42,120,.5),rgba(29,22,56,.5));border:1px solid rgba(255,255,255,.08);border-radius:32px;padding:48px 32px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.3);">
+      <h2 style="font-family:'Baloo 2';font-weight:800;font-size:clamp(1.7rem,3.6vw,2.5rem);margin:0;color:#f4f0ff;">The seven glass colors</h2>
+      <p style="font-size:1.05rem;color:#bcb2e2;margin:14px auto 0;max-width:560px;line-height:1.55;">Three primaries blend into three secondaries — and all three together make gray.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:30px 44px;justify-content:center;align-items:center;margin-top:40px;font-family:'Baloo 2';font-weight:700;font-size:1.6rem;color:#9a8fc4;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <img src="assets/tiles/red.webp" alt="Red" style="width:62px;height:62px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4));">
+          <span>+</span>
+          <img src="assets/tiles/yellow.webp" alt="Yellow" style="width:62px;height:62px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4));">
+          <span>=</span>
+          <img src="assets/tiles/orange.webp" alt="Orange" style="width:62px;height:62px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4));">
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <img src="assets/tiles/red.webp" alt="Red" style="width:62px;height:62px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4));">
+          <span>+</span>
+          <img src="assets/tiles/blue.webp" alt="Blue" style="width:62px;height:62px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4));">
+          <span>=</span>
+          <img src="assets/tiles/purple.webp" alt="Purple" style="width:62px;height:62px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4));">
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <img src="assets/tiles/yellow.webp" alt="Yellow" style="width:62px;height:62px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4));">
+          <span>+</span>
+          <img src="assets/tiles/blue.webp" alt="Blue" style="width:62px;height:62px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4));">
+          <span>=</span>
+          <img src="assets/tiles/green.webp" alt="Green" style="width:62px;height:62px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4));">
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <img src="assets/tiles/red.webp" alt="Red" style="width:62px;height:62px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4));">
+          <span>+</span>
+          <img src="assets/tiles/yellow.webp" alt="Yellow" style="width:62px;height:62px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4));">
+          <span>+</span>
+          <img src="assets/tiles/blue.webp" alt="Blue" style="width:62px;height:62px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4));">
+          <span>=</span>
+          <img src="assets/tiles/gray.webp" alt="Gray" style="width:62px;height:62px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4));">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features" style="max-width:1120px;margin:0 auto;padding:60px 24px 30px;">
+    <div style="text-align:center;max-width:620px;margin:0 auto;">
+      <h2 style="font-family:'Baloo 2';font-weight:800;font-size:clamp(2rem,4.4vw,3.1rem);margin:0;color:#f4f0ff;">A whole world of trails</h2>
+      <p style="font-size:1.08rem;color:#bcb2e2;margin:16px 0 0;line-height:1.6;">Four campaigns to explore, a fresh puzzle every day, and not a single ad in sight.</p>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:22px;justify-content:center;margin-top:44px;">
+      <div style="flex:1 1 300px;max-width:340px;background:rgba(43,33,84,.5);border:1px solid rgba(255,255,255,.08);border-radius:24px;padding:28px 26px;">
+        <img src="assets/tiles/green.webp" alt="" style="width:48px;height:48px;filter:drop-shadow(0 5px 7px rgba(0,0,0,.4));">
+        <h3 style="font-family:'Baloo 2';font-weight:700;font-size:1.3rem;margin:16px 0 8px;color:#fff;">Four campaigns of trails</h3>
+        <p style="margin:0;font-size:.98rem;line-height:1.55;color:#c3b9e6;">Explore the Solar System, meet 56 subjects across seven traditions in the free Gods &amp; Monsters campaign, revisit Futbol Cup 2026, and keep going in Infinity. Each mythology tradition ends with a larger God mode puzzle and field guide.</p>
+      </div>
+      <div style="flex:1 1 300px;max-width:340px;background:rgba(43,33,84,.5);border:1px solid rgba(255,255,255,.08);border-radius:24px;padding:28px 26px;">
+        <img src="assets/tiles/yellow.webp" alt="" style="width:48px;height:48px;filter:drop-shadow(0 5px 7px rgba(0,0,0,.4));">
+        <h3 style="font-family:'Baloo 2';font-weight:700;font-size:1.3rem;margin:16px 0 8px;color:#fff;">A puzzle every day</h3>
+        <p style="margin:0;font-size:.98rem;line-height:1.55;color:#c3b9e6;">A fresh Daily Puzzle each morning, its color and difficulty set by the day of the week.</p>
+      </div>
+      <div style="flex:1 1 300px;max-width:340px;background:rgba(43,33,84,.5);border:1px solid rgba(255,255,255,.08);border-radius:24px;padding:28px 26px;">
+        <img src="assets/tiles/purple.webp" alt="" style="width:48px;height:48px;filter:drop-shadow(0 5px 7px rgba(0,0,0,.4));">
+        <h3 style="font-family:'Baloo 2';font-weight:700;font-size:1.3rem;margin:16px 0 8px;color:#fff;">Earn your stars</h3>
+        <p style="margin:0;font-size:.98rem;line-height:1.55;color:#c3b9e6;">Solve at or below par for all three stars — and open up further trails.</p>
+      </div>
+      <div style="flex:1 1 300px;max-width:340px;background:rgba(43,33,84,.5);border:1px solid rgba(255,255,255,.08);border-radius:24px;padding:28px 26px;">
+        <img src="assets/tiles/blue.webp" alt="" style="width:48px;height:48px;filter:drop-shadow(0 5px 7px rgba(0,0,0,.4));">
+        <h3 style="font-family:'Baloo 2';font-weight:700;font-size:1.3rem;margin:16px 0 8px;color:#fff;">Luminous &amp; calm</h3>
+        <p style="margin:0;font-size:.98rem;line-height:1.55;color:#c3b9e6;">Hand-made glass visuals, fluid animation, gentle haptics and procedurally generated sound.</p>
+      </div>
+      <div style="flex:1 1 300px;max-width:340px;background:rgba(43,33,84,.5);border:1px solid rgba(255,255,255,.08);border-radius:24px;padding:28px 26px;">
+        <img src="assets/tiles/red.webp" alt="" style="width:48px;height:48px;filter:drop-shadow(0 5px 7px rgba(0,0,0,.4));">
+        <h3 style="font-family:'Baloo 2';font-weight:700;font-size:1.3rem;margin:16px 0 8px;color:#fff;">Yours alone</h3>
+        <p style="margin:0;font-size:.98rem;line-height:1.55;color:#c3b9e6;">No accounts, no ads, no cross-app tracking. Just you and the board.</p>
+      </div>
+      <div style="flex:1 1 300px;max-width:340px;background:rgba(43,33,84,.5);border:1px solid rgba(255,255,255,.08);border-radius:24px;padding:28px 26px;">
+        <img src="assets/tiles/orange.webp" alt="" style="width:48px;height:48px;filter:drop-shadow(0 5px 7px rgba(0,0,0,.4));">
+        <h3 style="font-family:'Baloo 2';font-weight:700;font-size:1.3rem;margin:16px 0 8px;color:#fff;">Always offline</h3>
+        <p style="margin:0;font-size:.98rem;line-height:1.55;color:#c3b9e6;">Every board is local. Play on a plane, on the subway, anywhere — no connection needed.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREENS -->
+  <section id="screens" style="max-width:1180px;margin:0 auto;padding:60px 24px 40px;">
+    <div style="text-align:center;max-width:620px;margin:0 auto 44px;">
+      <h2 style="font-family:'Baloo 2';font-weight:800;font-size:clamp(2rem,4.4vw,3.1rem);margin:0;color:#f4f0ff;">See it in motion</h2>
+      <p style="font-size:1.08rem;color:#bcb2e2;margin:16px 0 0;line-height:1.6;">From the theme carousel to a victory flourish.</p>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:28px;justify-content:center;align-items:flex-start;">
+      <figure style="margin:0;flex:0 0 auto;width:212px;text-align:center;">
+        <div style="border-radius:36px;padding:7px;background:linear-gradient(160deg,#2a2150,#15102b);box-shadow:0 22px 46px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.08);">
+          <img src="assets/screens/theme-select.webp" alt="Theme select" style="width:100%;display:block;border-radius:30px;">
+        </div>
+        <figcaption style="margin-top:14px;font-weight:700;color:#cdc4ee;">Choose your theme</figcaption>
+      </figure>
+      <figure style="margin:0;flex:0 0 auto;width:212px;text-align:center;">
+        <div style="border-radius:36px;padding:7px;background:linear-gradient(160deg,#2a2150,#15102b);box-shadow:0 22px 46px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.08);">
+          <img src="assets/screens/level-select.webp" alt="Trail map" style="width:100%;display:block;border-radius:30px;">
+        </div>
+        <figcaption style="margin-top:14px;font-weight:700;color:#cdc4ee;">Follow the trail</figcaption>
+      </figure>
+      <figure style="margin:0;flex:0 0 auto;width:212px;text-align:center;">
+        <div style="border-radius:36px;padding:7px;background:linear-gradient(160deg,#2a2150,#15102b);box-shadow:0 22px 46px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.08);">
+          <img src="assets/screens/game-play.webp" alt="Gameplay" style="width:100%;display:block;border-radius:30px;">
+        </div>
+        <figcaption style="margin-top:14px;font-weight:700;color:#cdc4ee;">Jump &amp; blend</figcaption>
+      </figure>
+      <figure style="margin:0;flex:0 0 auto;width:212px;text-align:center;">
+        <div style="border-radius:36px;padding:7px;background:linear-gradient(160deg,#2a2150,#15102b);box-shadow:0 22px 46px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.08);">
+          <img src="assets/screens/victory.webp" alt="Victory" style="width:100%;display:block;border-radius:30px;">
+        </div>
+        <figcaption style="margin-top:14px;font-weight:700;color:#cdc4ee;">Win in style</figcaption>
+      </figure>
+      <figure style="margin:0;flex:0 0 auto;width:212px;text-align:center;">
+        <div style="border-radius:36px;padding:7px;background:linear-gradient(160deg,#2a2150,#15102b);box-shadow:0 22px 46px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.08);">
+          <img src="assets/screens/daily.webp" alt="Daily puzzle" style="width:100%;display:block;border-radius:30px;">
+        </div>
+        <figcaption style="margin-top:14px;font-weight:700;color:#cdc4ee;">A puzzle a day</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- CTA STRIP -->
+  <section style="max-width:1120px;margin:0 auto;padding:40px 24px 80px;">
+    <div style="background:linear-gradient(120deg,#5a3fb0,#3a2a78);border-radius:32px;padding:52px 32px;text-align:center;box-shadow:0 28px 60px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);position:relative;overflow:hidden;">
+      <img src="assets/tiles/yellow.webp" alt="" style="position:absolute;left:-30px;bottom:-30px;width:140px;height:140px;opacity:.5;transform:rotate(-12deg);">
+      <img src="assets/tiles/green.webp" alt="" style="position:absolute;right:-26px;top:-26px;width:120px;height:120px;opacity:.5;transform:rotate(14deg);">
+      <h2 style="font-family:'Baloo 2';font-weight:800;font-size:clamp(1.9rem,4vw,2.8rem);margin:0;color:#fff;position:relative;">Simple to learn, satisfying to master.</h2>
+      <p style="font-size:1.1rem;color:#e2dafc;margin:14px auto 28px;max-width:480px;position:relative;">Free to play, calm, and playable offline. Now available on iPhone and Android.</p>
+      <a href="https://apps.apple.com/app/id6782651617" style="text-decoration:none;display:inline-flex;align-items:center;gap:12px;padding:14px 24px;border-radius:16px;background:#000;border:1px solid rgba(255,255,255,.2);position:relative;">
+        <svg width="26" height="26" viewBox="0 0 384 512" fill="#fff" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>
+        <div style="display:flex;flex-direction:column;line-height:1.05;text-align:left;">
+          <span style="font-size:.62rem;color:#cfcfcf;letter-spacing:.04em;">Download on the</span>
+          <span style="font-family:'Baloo 2';font-weight:700;font-size:1.22rem;color:#fff;">App Store</span>
+        </div>
+      </a>
+      <a href="https://play.google.com/store/apps/details?id=com.moellering.tesserae" style="text-decoration:none;display:inline-flex;align-items:center;gap:12px;padding:14px 24px;border-radius:16px;background:#000;border:1px solid rgba(255,255,255,.18);position:relative;margin:10px 4px 0;">
+              <svg width="24" height="26" viewBox="0 0 512 512" aria-hidden="true"><path fill="#00d7fe" d="M48 32c-7 6-11 16-11 29v390c0 13 4 23 11 29l2 2 218-218v-6L50 30z"/><path fill="#ffce00" d="M341 337l-73-73v-6l73-73 2 1 86 49c25 14 25 37 0 51l-86 49z"/><path fill="#ff3a44" d="M343 336l-75-75L48 480c8 9 22 10 37 1l258-145"/><path fill="#00f076" d="M343 186L85 41c-15-9-29-8-37 1l220 219z"/></svg>
+              <div style="display:flex;flex-direction:column;line-height:1.05;text-align:left;">
+                <span style="font-size:.62rem;color:#cfcfcf;letter-spacing:.04em;">GET IT ON</span>
+                <span style="font-family:'Baloo 2';font-weight:700;font-size:1.22rem;color:#fff;">Google Play</span>
+              </div>
+            </a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer style="border-top:1px solid rgba(255,255,255,.07);background:rgba(8,6,14,.5);">
+    <div style="max-width:1120px;margin:0 auto;padding:34px 24px;display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <img src="assets/tiles/red.webp" alt="" style="width:26px;height:26px;">
+        <span style="font-family:'Baloo 2';font-weight:700;color:#cdc4ee;">Tesserae Trails</span>
+      </div>
+      <div style="display:flex;gap:24px;font-weight:700;font-size:.92rem;">
+        <a href="privacy.html" style="color:#a99fce;text-decoration:none;">Privacy Policy</a>
+        <a href="support.html" style="color:#a99fce;text-decoration:none;">Support</a>
+        <a href="#how-to-play" style="color:#a99fce;text-decoration:none;">How to Play</a>
+      </div>
+      <span style="color:#6f6a8c;font-size:.85rem;">A <a href="https://captainsmartgames.com/" style="color:#c8bff0;">Captain Smart Games</a> game. © 2026 Michael Moellering</span>
+    </div>
+  </footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1200,&quot;height&quot;:820},&quot;reduceMotion&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;},&quot;animationPace&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Calm&quot;,&quot;Lively&quot;,&quot;Snappy&quot;],&quot;default&quot;:&quot;Calm&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;ctaColor&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#2fb84d&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+class Component extends DCLogic {
+  setRoot = (el) => { this._root = el; this.applyTweaks(); };
+  applyTweaks() {
+    const el = this._root;
+    if (!el) return;
+    const pace = this.props.animationPace || "Calm";
+    const dur = pace === "Snappy" ? "2.2s" : pace === "Lively" ? "2.9s" : "3.8s";
+    el.style.setProperty("--board-dur", dur);
+    el.style.setProperty("--board-play", this.props.reduceMotion ? "paused" : "running");
+    el.style.setProperty("--cta", this.props.ctaColor || "#2fb84d");
+  }
+  componentDidMount() { this.applyTweaks(); }
+  componentDidUpdate() { this.applyTweaks(); }
+  renderVals() {
+    return { setRoot: this.setRoot };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+@font-face{font-family:Knewave;src:url(fonts/Knewave-Regular.ttf);font-display:swap}
+@font-face{font-family:"Patrick Hand";src:url(fonts/PatrickHand-Regular.ttf);font-display:swap}
+:root{color-scheme:light;--ink:#1d1b2a;--sky:#4bb7f0;--sun:#ffdf5e;--coral:#f97f63;--paper:#f7f3e8;--rule:#c3d9e6}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--sky);color:var(--ink);font:20px/1.5 "Patrick Hand","Comic Sans MS",system-ui,sans-serif;overflow-x:clip}
+img,svg,canvas{display:block;max-width:100%}
+a{color:inherit;text-underline-offset:.18em}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:6px}
+.band{padding:clamp(44px,6vw,88px) max(5vw,18px)}
+.in{max-width:1180px;margin:auto}
+.sky{background:var(--sky)}.coral{background:var(--coral)}.sun{background:var(--sun)}
+.paper{background:var(--paper) linear-gradient(var(--rule) 1px,transparent 1px) 0 0/100% 34px}
+h1,h2{font-family:Knewave,"Patrick Hand",sans-serif;font-weight:400;line-height:1.08;margin:0 0 .45em;text-wrap:balance}
+h1{font-size:clamp(40px,5.6vw,68px)}h2{font-size:clamp(31px,4vw,46px)}
+h3{font-size:25px;line-height:1.2;margin:0 0 .2em}
+.pop{color:#fff;-webkit-text-stroke:.2em var(--ink);paint-order:stroke fill;text-shadow:.05em .09em 0 var(--ink);letter-spacing:.02em}
+p{margin:0 0 1em;max-width:36em}
+.big{font-size:24px;line-height:1.42}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:#fff;padding:10px;z-index:2}
+header{background:var(--sky);padding:16px max(5vw,18px)}
+header .in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 24px}
+.logo{display:flex;align-items:center;gap:10px;font:25px/1 Knewave,sans-serif;text-decoration:none}.logo svg{width:54px}
+nav{display:flex;flex-wrap:wrap;gap:0 22px}nav a{padding:8px 0;text-decoration:none;font-size:21px}
+nav a:hover,nav [aria-current]{text-decoration:underline;text-decoration-thickness:3px}
+.btn,button{display:inline-block;font:22px/1.2 "Patrick Hand",sans-serif;color:var(--ink);background:var(--sun);border:3px solid var(--ink);border-radius:14px 18px 13px 19px;padding:9px 18px;min-height:48px;text-decoration:none;cursor:pointer;box-shadow:3px 4px 0 var(--ink)}
+.btn:active,button:active{transform:translate(2px,3px);box-shadow:1px 1px 0 var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr);gap:clamp(28px,5vw,72px);align-items:center}
+.hero{padding-top:clamp(20px,3vw,40px)}
+.toy canvas{width:100%;height:auto;aspect-ratio:600/560;background:var(--paper);border:3px solid var(--ink);border-radius:8px;box-shadow:7px 9px 0 #1d1b2a40;touch-action:none;cursor:crosshair}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:20px}.ctl button{font-size:19px;padding:7px 14px;min-height:44px}
+.ctl output{margin-left:auto;font-size:23px}
+.name{display:flex;align-items:center;gap:20px;margin-bottom:18px}.name h1,.name h2{margin:0}
+.icon{width:104px;height:auto;border-radius:23px;border:3px solid var(--ink);flex:none}
+.row{display:flex;flex-wrap:wrap;gap:14px}.more{margin:22px 0 0}
+.glass{background:#2d2260;color:#fff}.glass .btn{border-color:#120d28;box-shadow:3px 4px 0 #120d28}.glass :focus-visible{outline-color:#fff}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.6vw,20px)}.tiles img{width:100%;height:auto}
+.tiles img:nth-child(odd){rotate:-5deg}.tiles img:nth-child(even){rotate:6deg;translate:0 12px}
+/* Fally Things: the desks from the store pictures. */
+.mat{background-color:#1d694b;background-size:44px 44px;color:#fff;background-image:linear-gradient(#ffffff1f 1px,transparent 1px),linear-gradient(90deg,#ffffff1f 1px,transparent 1px)}
+.desk{background:#28506f;color:#fff}.cork{background:#d3a168}
+.mat :focus-visible,.desk :focus-visible{outline-color:#fff}
+.tag{font:clamp(25px,3vw,34px)/1.15 Knewave,sans-serif;color:var(--sun);margin-bottom:.6em}
+.snaps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 24px}
+.snaps.four{grid-template-columns:repeat(auto-fit,minmax(min(42%,230px),1fr));margin-top:56px}
+.snap{margin:0;position:relative;background:#fffaf0;color:var(--ink);border:3px solid var(--ink);border-radius:7px;padding:4.5% 4.5% 0;box-shadow:4px 6px 0 #0003}
+.snap:nth-child(odd){rotate:-3deg}.snap:nth-child(even){rotate:2.5deg;translate:0 10px}
+.snap img{width:100%;height:auto;aspect-ratio:616/478;object-fit:cover;border:2px solid var(--ink)}
+.snap::before{content:"";position:absolute;width:30%;height:22px;top:-12px;left:35%;background:#d9d0b0d9}
+.snap figcaption{text-align:center;font-size:clamp(21px,2.4vw,28px);line-height:1.2;padding:7px 0 9px}
+.soon{font-size:23px;font-weight:700}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.trio img,.strip img{border-radius:18px;border:3px solid var(--ink);width:100%;height:auto}
+.trio img:nth-child(2){translate:0 26px}
+.strip{display:flex;gap:18px;overflow-x:auto;padding:4px max(5vw,18px) 18px;scroll-snap-type:x proximity}
+.strip img{flex:none;width:min(66vw,264px);scroll-snap-align:center}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:26px 44px}.cols p{margin:0}
+.chap{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 44px}
+.chap li{display:flex;justify-content:space-between;gap:12px;border-bottom:3px solid var(--ink);padding:11px 0;font-size:24px}
+.cap{max-width:380px;width:100%;margin:auto}
+details{border-bottom:3px solid var(--ink)}summary{cursor:pointer;font-size:25px;line-height:1.25;padding:15px 0}details p{padding-bottom:4px}
+.legal{font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}.legal .in{max-width:720px}.legal h2{font-size:27px;margin:1.5em 0 .35em}.legal p{max-width:none}.plain{background:var(--paper)}
+footer{background:var(--ink);color:#fff;padding:34px max(5vw,18px)}footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 30px}footer p{margin:0}footer :focus-visible{outline-color:#fff}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}.trio{margin-bottom:26px}}
+@media(max-width:460px){nav{gap:0 14px}nav a{font-size:18px}.icon{width:80px}.ctl output{margin-left:0}.logo{font-size:22px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
