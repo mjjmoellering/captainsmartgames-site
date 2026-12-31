@@ -1,8 +1,8 @@
-// The front-page toy: draw lines, steer the balls into the captain's hat.
+// The front-page toy: draw anything that gets the balls into the captain's hat.
 {
   const cv = document.getElementById('toy'), g = cv.getContext('2d');
   const W = 600, H = 560, R = 13, INK = '#3a3a3c', RED = '#d9483f';
-  const RAMP = [[55, 170], [185, 200]], ANSWER = [[150, 270], [340, 340]];
+  const RAMP = [[55, 170], [185, 200]], ANSWER = [[150, 262], [195, 298], [250, 326], [305, 338], [350, 330]];
   const HAT = [[[404, 448], [418, 528]], [[552, 448], [538, 528]]];
   const out = document.getElementById('count'), play = document.getElementById('play');
   let lines = [RAMP], balls = [], cur = null, caught = 0, wait = 0, last = 0, seen = true, drawn = false;
@@ -40,8 +40,7 @@
     g.strokeStyle = '#c3d9e6'; g.lineWidth = 1;
     for (let i = 30; i < W; i += 30) { path([[i, 0], [i, H]]); g.stroke(); if (i < H) { path([[0, i], [W, i]]); g.stroke(); } }
     if (!drawn) {
-      g.setLineDash([9, 10]); g.strokeStyle = RED; g.lineWidth = 4; g.lineCap = 'round'; path(ANSWER); g.stroke(); g.setLineDash([]);
-      g.fillStyle = RED; g.font = '27px "Patrick Hand", sans-serif'; g.fillText('draw a line here', 130, 372);
+      g.fillStyle = RED; g.font = '30px "Patrick Hand", sans-serif'; g.fillText('How will you get them', 290, 250); g.fillText('into the hat?', 290, 286);
     }
     for (const b of balls) {
       g.beginPath(); g.arc(b.x, b.y, R, 0, 7); g.fillStyle = RED; g.fill(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke();
